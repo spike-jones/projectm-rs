@@ -92,10 +92,9 @@ fn main() {
         cmake_config
             .define("CMAKE_TOOLCHAIN_FILE", vcpkg_toolchain_str)
             .define("VCPKG_TARGET_TRIPLET", "x64-windows-static-md")
-            .define(
-                "CMAKE_MSVC_RUNTIME_LIBRARY",
-                "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL",
-            )
+            // Rust's MSVC targets use the non-debug dynamic CRT even in Cargo's
+            // debug profile, matching vcpkg's x64-windows-static-md triplet.
+            .define("CMAKE_MSVC_RUNTIME_LIBRARY", "MultiThreadedDLL")
             .define("ENABLE_PLAYLIST", enable_playlist_flag)
             .define("projectM_Eval_DIR", projectm_eval_dir_str)
             .define("CMAKE_PREFIX_PATH", vcpkg_installed_str)
