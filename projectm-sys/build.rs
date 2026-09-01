@@ -190,9 +190,17 @@ fn main() {
             if let Some(parent) = best.parent() {
                 println!("cargo:rustc-link-search=native={}", parent.display());
             }
-            best.file_stem()
-                .and_then(|stem| stem.to_str())
-                .map(|stem| stem.trim_start_matches("lib").to_string())
+            best.file_stem().and_then(|stem| stem.to_str()).map(|stem| {
+                // MSVC treats the value as the complete basename and
+                // appends `.lib`; unlike Unix linkers, it does not add a
+                // `lib` prefix. Preserve the prefix CMake gave Windows
+                // archives while keeping `-lfoo` semantics for `.a`.
+                if best.extension().and_then(|extension| extension.to_str()) == Some("lib") {
+                    stem.to_string()
+                } else {
+                    stem.trim_start_matches("lib").to_string()
+                }
+            })
         };
         match pick("projectM-4") {
             Some(name) => println!("cargo:rustc-link-lib={kind}={name}"),
